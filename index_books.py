@@ -132,6 +132,12 @@ def parse_fakebook(full_text):
     for dash in ['—', '–', '\u2014', '\u2013']:
         text = text.replace(dash, '|')
 
+    # OCR reads a title's leading "I" as "1" (or l): "156 1 Don't Want To Set..." is page 156, "I Don't Want..."
+    # (only at the start of a line: inside a line "Route 66 1 Nat King Cole" is a dash read as 1)
+    text = re.sub(r'(?m)^(\s*\d{1,3})\s+[1l]\s+(?=[A-Z])', r'\1 I ', text)
+    # and inside a title: "Biz-Ness if 1 Do", "(1 Didn't Want To Do It)"
+    text = re.sub(r'(?<=[a-z] )1(?= [A-Z])', 'I', text)     # ('|' here is the title / composer dash, made above)
+    text = re.sub(r'\( ?1(?= [A-Z])', '(I', text)
     entry_re = re.compile(r'\b(\d{1,3})\s+([A-Z])')
     matches  = list(entry_re.finditer(text))
 
